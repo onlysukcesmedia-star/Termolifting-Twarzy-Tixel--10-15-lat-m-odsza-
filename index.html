@@ -105,7 +105,7 @@ input,select{font:inherit}
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">Numer telefonu<input type="tel" name="phone" required="" autocomplete="tel" placeholder="np. 600 123 456" style="min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid #6B5248; background: #F7F1EC; color: #2B1D1A"></label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">Adres e-mail<input type="email" name="email" required="" autocomplete="email" placeholder="np. anna@gmail.com" style="min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid #6B5248; background: #F7F1EC; color: #2B1D1A"></label>
 <label style="display: flex; gap: 12px; font-size: 13px; color: #CDBBB2; align-items: flex-start"><input type="checkbox" name="zgoda" value="tak" required="" style="width: 20px; height: 20px; margin: 2px 0 0; flex: none"><span>Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z <a href="#" style="color: #E8B9A6">polityką prywatności</a>.</span></label>
-<button type="submit" style="min-height: 56px; border: none; border-radius: 999px; background: #E8B9A6; color: #2B1D1A; font: inherit; font-weight: 700; cursor: pointer">Zarezerwuj teraz</button>
+<div id="submit-wrap" style="display: none; flex-direction: column"><button type="submit" style="min-height: 56px; border: none; border-radius: 999px; background: #E8B9A6; color: #2B1D1A; font: inherit; font-weight: 700; cursor: pointer">Zarezerwuj teraz</button></div><div id="submit-hint"><p role="status" style="margin: 0; min-height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border: 1px dashed #6B5248; border-radius: 999px; color: #CDBBB2; font-size: 14px; text-align: center">Uzupełnij wszystkie pola, aby wysłać zgłoszenie</p></div>
 </div>
 <div id="form-thanks" hidden><div role="status" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start"><span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 999px; background: #E8B9A6; color: #2B1D1A; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"></path></svg></span><h3 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.2; color: #F7F1EC">Dziękujemy, <span id="thanks-name"></span>!</h3><p style="margin: 0; color: #CDBBB2">Twoje zgłoszenie dotarło. Skontaktujemy się z Tobą w ciągu 24 godzin, aby ustalić termin. Potwierdzenie wysłaliśmy też na Twój adres e-mail.</p></div></div>
 </form>
@@ -244,6 +244,7 @@ input,select{font:inherit}
         valueEl.textContent = btn.getAttribute('data-label');
         valueEl.style.fontWeight = '600'; valueEl.style.color = '#2B1D1A';
         setOpen(false);
+        if (window.__checkForm) window.__checkForm();
       });
     });
   }
@@ -261,6 +262,25 @@ input,select{font:inherit}
       }
     });
   });
+
+  // --- Przycisk wysyłki widoczny dopiero po wypełnieniu wszystkich pól ---
+  (function () {
+    var f = document.getElementById('formularz');
+    var wrap = document.getElementById('submit-wrap'), hint = document.getElementById('submit-hint');
+    if (!f || !wrap || !hint) return;
+    function val(n) { var el = f.elements[n]; return el ? String(el.value || '').trim() : ''; }
+    function check() {
+      var zg = f.elements['zgoda'];
+      var ok = val('partia').length > 0 && val('name').length >= 2 && val('phone').replace(/\D/g, '').length >= 9 &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')) && !!(zg && zg.checked);
+      wrap.style.display = ok ? 'flex' : 'none';
+      hint.style.display = ok ? 'none' : 'block';
+    }
+    window.__checkForm = check;
+    f.addEventListener('input', check);
+    f.addEventListener('change', check);
+    check();
+  })();
 
   // --- Wysyłka formularza do Google Sheets ---
   var form = document.getElementById('formularz');
