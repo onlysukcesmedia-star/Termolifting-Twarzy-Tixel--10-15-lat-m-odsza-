@@ -16,6 +16,7 @@ body{margin:0;background:#F7F1EC}
 a{color:#8A4B3C}a:hover{color:#5E2F24}
 .ph{background:#E9DDD4;border:1px dashed #B79C8C;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#6B5248;font-size:14px;text-align:center;padding:16px;box-sizing:border-box}
 input,select{font:inherit}
+.sticky-cta{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.sticky-cta:hover{background:rgba(200,30,45,0.95)!important;color:#FFFFFF!important}.sticky-cta.is-hidden{transform:translateY(110%);opacity:0;pointer-events:none}
 .price-row:hover,.price-row:focus-visible{background:#3A2824!important;outline:none}
 @media (max-width:640px){.checks{grid-template-columns:minmax(0,1fr)!important}.band{padding:56px 16px!important}.price-panel,.form-panel{padding:28px 20px!important}.price-row{gap:10px!important;padding:12px 4px!important;margin:0!important}.price-row img{width:60px!important;height:52px!important}.price-row strong{font-size:18px!important}.price-row s{font-size:13px!important}.price-row>span:last-child{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.price-row>span:last-child strong{margin-left:0!important}.hero{padding:24px 20px 56px!important;gap:18px!important;flex-direction:column;align-items:stretch!important}.hero-copy{display:contents!important}.hero-eyebrow{display:none!important}.hero-title{order:1;text-align:center;margin:0 auto!important;font-size:42px!important}.hero-title span{font-size:1.15em!important;margin-top:8px!important}.hero-sub{order:2;text-align:center;margin:0!important;font-size:24px!important;font-weight:800!important;color:#2B1D1A!important}.hero-effects{order:3;display:block!important;margin-top:6px!important}.hero-fig{order:4;width:100%!important;height:auto!important;max-width:420px!important}.hero-labels{top:auto!important;bottom:16px}.hero-labels span{font-size:16px!important;padding:8px 18px!important}.hero-intro{order:5;text-align:center;margin:8px auto 0!important}.hero-cta{order:6;justify-content:center}.hero-rating{order:7;justify-content:center}}
 </style>
@@ -211,7 +212,8 @@ input,select{font:inherit}
 <p style="margin: 0; font-size: 13px; color: #6B5248; max-width: 560px">Efekty zabiegu są indywidualne i mogą się różnić w zależności od organizmu.</p>
 </section>
 
-<footer style="border-top: 1px solid #E0D2C8; padding: 32px 24px; text-align: center; font-size: 14px; color: #6B5248">© 2026 KOSMETOLOGIA mgr Magdalena Hołówka · ul. gen. Władysława Sikorskiego 40, Lubin · <a href="#">Polityka prywatności</a></footer>
+<footer style="border-top: 1px solid #E0D2C8; padding: 32px 24px 104px; text-align: center; font-size: 14px; color: #6B5248">© 2026 KOSMETOLOGIA mgr Magdalena Hołówka · ul. gen. Władysława Sikorskiego 40, Lubin · <a href="#">Polityka prywatności</a></footer>
+<a href="#formularz" id="sticky-cta" class="sticky-cta" style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); box-sizing: border-box; background: rgba(200, 30, 45, 0.82); color: #FFFFFF; text-decoration: none; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.08em; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18); transition: transform 0.25s ease, opacity 0.25s ease">PRZEJDŹ DO REZERWACJI<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 </div>
 <script>
 (function () {
@@ -286,6 +288,15 @@ input,select{font:inherit}
           msg.textContent = 'Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę lub zadzwoń do nas.';
         });
     });
+  }
+
+  // --- Przyklejony przycisk: chowa się, gdy formularz jest na ekranie ---
+  var sticky = document.getElementById('sticky-cta');
+  var formEl = document.getElementById('rezerwacja');
+  if (sticky && formEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { sticky.classList.toggle('is-hidden', en.isIntersecting); });
+    }, { threshold: 0.15 }).observe(formEl);
   }
 
   // --- Karuzela opinii ---
