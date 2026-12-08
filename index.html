@@ -238,6 +238,24 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
 </div>
 <script>
 (function () {
+  // --- Dane do pomiaru kampanii (Meta Pixel + Conversions API) ---
+  var PRICES = { 'Oko / opadające powieki': 550, 'Szyja': 550, 'Cała twarz': 1150, 'Twarz + szyja': 1450 };
+  function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  function fbTrack(ev, data, opts) { try { if (window.fbq) window.fbq('track', ev, data || {}, opts || {}); } catch (e) {} }
+  var qs = new URLSearchParams(location.search);
+  var UTM = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(function (k) {
+    var v = qs.get(k);
+    try { if (v) sessionStorage.setItem(k, v); else v = sessionStorage.getItem(k) || ''; } catch (e) { v = v || ''; }
+    if (v) UTM[k] = v;
+  });
+  function fbcValue() {
+    var c = cookie('_fbc');
+    if (c) return c;
+    return UTM.fbclid ? 'fb.1.' + Date.now() + '.' + UTM.fbclid : '';
+  }
+  function newEventId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'ev-' + Date.now() + '-' + Math.random().toString(16).slice(2); }
+
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTZysijhnXzuRSbxaYUmVAFij-5gBg5X7d0pGunSTrMBQeWDBw6eogOd9t0Oigs2_wcA/exec';
 
   // --- Wybór pakietu (harmonijka) ---
@@ -313,6 +331,13 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var fd = new FormData(form);
+      var eventId = newEventId();
+      fd.set('event_id', eventId);
+      fd.set('fbp', cookie('_fbp'));
+      fd.set('fbc', fbcValue());
+      fd.set('ua', navigator.userAgent);
+      fd.set('page_url', location.href.split('#')[0]);
+      Object.keys(UTM).forEach(function (k) { fd.set(k, UTM[k]); });
       if (fd.get('website')) return;
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = 'Wysyłanie…'; }
@@ -324,7 +349,10 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
           document.getElementById('form-fields').style.display = 'none';
           document.getElementById('form-thanks').hidden = false;
           document.getElementById('form-thanks').scrollIntoView({ block: 'center' });
-          if (window.fbq) window.fbq('track', 'Lead');
+          var pak = String(fd.get('partia') || '');
+          var leadData = { content_name: pak || 'nie wybrano', content_category: 'Termolifting Tixel', currency: 'PLN' };
+          if (PRICES[pak]) leadData.value = PRICES[pak];
+          fbTrack('Lead', leadData, { eventID: eventId });
         })
         .catch(function () {
           if (btn) { btn.disabled = false; btn.textContent = 'Zarezerwuj teraz'; }
@@ -343,6 +371,24 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
       entries.forEach(function (en) { sticky.classList.toggle('is-hidden', en.isIntersecting); });
     }, { threshold: 0.15 }).observe(formEl);
   }
+
+  // --- Zdarzenia lejka: obejrzenie cennika, wybór pakietu, kliknięcie telefonu/trasy ---
+  var priceSent = false, pricing = document.getElementById('rezerwacja');
+  if (pricing && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en, obs) {
+      if (!priceSent && en[0].isIntersecting) { priceSent = true; fbTrack('ViewContent', { content_name: 'Cennik Tixel', content_category: 'Termolifting Tixel' }); obs.disconnect(); }
+    }, { threshold: 0.3 }).observe(pricing);
+  }
+  var lastPicked = '';
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest && e.target.closest('.part-opt');
+    if (opt) {
+      var v = opt.getAttribute('data-value');
+      if (v && v !== lastPicked) { lastPicked = v; fbTrack('CustomizeProduct', { content_name: v, currency: 'PLN', value: PRICES[v] || 0 }); }
+    }
+    var a = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="google.com/maps"]');
+    if (a) fbTrack('Contact', { content_name: a.href.indexOf('tel:') === 0 ? 'Telefon' : 'Mapa / trasa' });
+  }, true);
 
   // --- Karuzela opinii ---
   var track = document.getElementById('opinie-track');
