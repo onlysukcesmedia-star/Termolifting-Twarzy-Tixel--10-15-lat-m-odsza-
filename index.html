@@ -175,6 +175,22 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
 </div>
 </section>
 
+<section class="band-flat" style="padding: 0 24px 96px">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.15">Zobacz na własne oczy</h2>
+<p style="margin: 0 0 20px; font-size: 19px; color: #5A4640; max-width: 600px; text-wrap: balance">Jak możesz odmłodzić swoją twarz o 10–15&nbsp;lat dzięki programowi zabiegowemu <strong style="color: #2B1D1A">Termolifting Tixel</strong></p>
+<div class="ba" style="position: relative; width: min(100%, 440px); aspect-ratio: 3 / 5; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(43, 29, 26, 0.18); background: #E9DDD4; touch-action: pan-y; user-select: none">
+<img src="images/slider-po.jpg" alt="Twarz pacjentki po zabiegu Termolifting Tixel" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%">
+<img class="ba-before" src="images/slider-przed.jpg" alt="Twarz pacjentki przed zabiegiem Termolifting Tixel" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; clip-path: inset(0 50% 0 0)">
+<span style="position: absolute; top: 16px; z-index: 3; pointer-events: none; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; left: 16px; background: #2B1D1A">Przed</span>
+<span style="position: absolute; top: 16px; z-index: 3; pointer-events: none; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; right: 16px; background: #8A4B3C">Po</span>
+<div class="ba-line" aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #FFFFFF; z-index: 2; pointer-events: none; box-shadow: 0 0 12px rgba(0, 0, 0, 0.35)"><span style="position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 999px; background: #FFFFFF; color: #2B1D1A; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg></span></div>
+<input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Przesuń w lewo lub w prawo, aby porównać twarz przed i po zabiegu" style="position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 4">
+</div>
+<p style="margin: 8px 0 0; font-size: 14px; color: #6B5248">Przesuń suwak w lewo i w prawo, aby porównać efekt.</p>
+</div>
+</section>
+
 <section class="band" style="background: #FFFFFF; padding: 96px 24px">
 <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
 <img class="spec-img" src="images/magdalena-holowka.jpg" alt="mgr Magdalena Hołówka, kosmetolog, w swoim gabinecie w Lubinie" style="flex: 0 1 360px; min-width: 0; width: 360px; height: 460px; object-fit: cover; object-position: 50% 12%; border-radius: 200px 200px 24px 24px; box-shadow: 0 24px 60px rgba(43, 29, 26, 0.18)">
@@ -389,6 +405,16 @@ html,body{max-width:100%;overflow-x:hidden}@supports (overflow:clip){html,body{o
     var a = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="google.com/maps"]');
     if (a) fbTrack('Contact', { content_name: a.href.indexOf('tel:') === 0 ? 'Telefon' : 'Mapa / trasa' });
   }, true);
+
+  // --- Suwak przed / po ---
+  Array.prototype.forEach.call(document.querySelectorAll('.ba'), function (box) {
+    var r = box.querySelector('.ba-range'), before = box.querySelector('.ba-before'), line = box.querySelector('.ba-line');
+    if (!r || !before || !line) return;
+    var moved = false;
+    function set(v) { v = Math.max(0, Math.min(100, Number(v))); before.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)'; line.style.left = v + '%'; }
+    r.addEventListener('input', function () { set(r.value); if (!moved) { moved = true; fbTrack('ViewContent', { content_name: 'Suwak przed/po' }); } });
+    set(r.value);
+  });
 
   // --- Karuzela opinii ---
   var track = document.getElementById('opinie-track');
